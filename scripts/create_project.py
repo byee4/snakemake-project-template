@@ -331,6 +331,31 @@ def create_github_repository(target: Path, repository: str, visibility: str) -> 
     )
 
 
+def install_agent_kit(target: Path) -> None:
+    """Put the agent kit's protected config in place and commit it.
+
+    Copies ``.agent/install/`` (Claude Code settings, Codex hooks, CI, Dependabot,
+    CODEOWNERS, PR template, pre-commit config) into the project, mirrors
+    ``.agents/skills`` to ``.claude/skills``, and installs the pre-commit hook.
+
+    Parameters
+    ----------
+    target : pathlib.Path
+        Generated, git-initialized project directory.
+    """
+    script = target / "scripts" / "install_agent_kit.sh"
+    if not script.exists():
+        return
+    run(["bash", str(script)], target)
+    run(["git", "add", "-A"], target)
+    subprocess.run(
+        ["git", "commit", "--no-verify", "-m", "Install agent kit"],
+        cwd=target,
+        check=False,
+        env=git_environment(),
+    )
+
+
 def main() -> int:
     """Create a project from validated command-line arguments.
 
@@ -363,6 +388,7 @@ def main() -> int:
     copy_template(source, target)
     replace_template_identifiers(target, args.slug, args.name, owner)
     initialize_git(target)
+    install_agent_kit(target)
     if not args.skip_sync:
         setup_environment(target)
     if not args.skip_index:

@@ -1,41 +1,39 @@
-# AGENTS.md — Snakemake Project Template
+# AGENTS.md — Snakemake project
 
-Operating instructions for people and coding agents working in this workflow.
+Instructions for coding agents (Claude Code, Codex, Cursor, …) and humans. Procedures live in
+`.agents/skills/`, facts in `docs/`, enforcement in `.agent/` (hooks + policy + done.sh).
 
 ## Project shape
 
 ```
-config/             User-editable pipeline configuration.
-workflow/Snakefile  Workflow entry point; includes rules/*.smk.
-workflow/rules/     Rules grouped by logical pipeline stage.
-resources/          Small tracked example inputs only; large inputs stay outside Git.
-results/            Generated outputs (ignored, except .gitkeep).
-profiles/            Execution-profile settings; add cluster profiles here.
-tests/               Lightweight workflow and configuration checks.
-docs/                Design notes and the maintained codemap.
+config/            User-editable pipeline configuration
+workflow/          Snakefile entry point; rules/*.smk by stage; envs/*.yaml per-rule envs
+resources/         Small tracked example inputs only; large inputs stay outside Git
+results/           Generated outputs (ignored; never edited by hand)
+profiles/          Execution profiles (default = local; add cluster profiles here)
+tests/             Workflow/config checks + test_agent_kit.py
+docs/              codemap.md, data-management.md
+.agents/skills/    add-rule, ship-change (canonical; mirrored to .claude/skills)
+.agent/            hooks, policy.yaml, done.sh — the agent control plane
 ```
 
 ## Working rules
+1. Read `docs/codemap.md` and the affected rule/config before changing the workflow.
+2. Work on a branch; never commit to or push `main`.
+3. Keep rules declarative: declare every input, output, param, threads/resources, log, and
+   conda/container env. No hidden work in untracked scripts. Use `{threads}` when you set threads.
+4. Never commit large data, results, credentials, or `.snakemake/`. Inputs come from config paths.
+5. Outputs derive solely from declared inputs, params, software environment, and code.
+6. Update `README.md`, `config/config.yaml`, and `docs/codemap.md` when a public interface changes.
+7. Never run on a cluster yourself (`sbatch`, `--executor slurm`, cluster profiles): propose the
+   command; a human runs it. On HPC, never run workflows on login nodes.
 
-1. Read `docs/codemap.md` and the affected rule/config before changing a workflow.
-2. Create a branch before every feature or bugfix; never commit directly to `main`.
-3. Keep rules declarative: declare every input, output, parameter, resource, and
-   conda/container environment. Do not hide workflow work in untracked scripts.
-4. Never commit large source data, generated results, credentials, or `.snakemake/`.
-   Document data acquisition and use config paths or environment variables instead.
-5. Make every rule reproducible: outputs must derive solely from declared inputs,
-   params, software environment, and code.
-6. Update `README.md`, `config/config.yaml`, and `docs/codemap.md` when a public
-   pipeline interface, input, output, or invocation changes.
+## Definition of done
+`bash .agent/done.sh` passes: ruff, `snakemake --lint`, dry-run, pytest, agent-kit self-test.
+The Stop hook runs it automatically. Report any scheduler, data, or service you could not exercise.
 
-## Before reporting a change complete
-
-Run the relevant checks, at minimum:
-
-```bash
-make lint
-make test
-```
-
-For a changed execution profile, also run its dry-run command. Describe any test
-data, external service, or scheduler requirement that could not be exercised.
+## Guard rails (enforced)
+The guard (`.agent/hooks/pre_tool_guard.py` + `.agent/policy.yaml`) blocks force-push, push to
+`main`, `--no-verify`, `.env` access, edits to `results/`/`.snakemake/`, and deleting `resources/`;
+it asks before cluster submission, S3 transfers, dependency installs, and edits to config,
+profiles, envs, `uv.lock`, or the agent control plane. Claude Code auto mode does not bypass it.

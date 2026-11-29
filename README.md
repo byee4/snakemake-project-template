@@ -55,6 +55,16 @@ The starter workflow converts the tracked example input into
 a real DAG to run while you replace `workflow/rules/report.smk` with your first
 scientific or production stage.
 
+## Working with coding agents
+
+`AGENTS.md` holds the rules for any coding agent (Codex, Cursor, Copilot, … read it natively;
+`CLAUDE.md` imports it for Claude Code). Rules are enforced, not just written down: `.agent/`
+contains hooks that block risky actions (push to `main`, edits to `results/`, cluster submission
+without approval), give instant lint feedback, and stop an agent from reporting "done" until
+`.agent/done.sh` passes. Run `bash scripts/install_agent_kit.sh` once after creating a project (the generator does
+it for you) to put the Claude Code settings, Codex hooks, CI, Dependabot and pre-commit in place.
+Task runbooks live in `.agents/skills/` (`add-rule`, `ship-change`).
+
 ## Working with the workflow
 
 Edit `config/config.yaml` to define inputs and outputs, then add rules below

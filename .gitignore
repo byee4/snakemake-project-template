@@ -24,3 +24,9 @@ results/*
 *.swp
 
 /.codebase-memory/
+
+# Agent kit-install backups (logs/ is already ignored)
+*.bak-*
+
+# Singularity/Apptainer images pulled from the container registry
+*.sif

@@ -9,6 +9,10 @@
 | `profiles/default/` | Portable local execution defaults; add a separate site profile for a cluster. |
 | `resources/` | Tiny tracked example input; never add large experimental data. |
 | `results/` | Generated outputs, ignored by Git. |
+| `AGENTS.md`, `CLAUDE.md` | Agent instructions (CLAUDE.md imports AGENTS.md). |
+| `.agents/skills/` | Agent runbooks (`add-rule`, `ship-change`); mirrored to `.claude/skills/`. |
+| `.agent/` | Agent control plane: hooks, `policy.yaml`, `done.sh`, `install/`. |
+| `scripts/install_agent_kit.sh` | Puts `.agent/install/` config in place. |
 <!-- TEMPLATE-ONLY:START -->
 | `scripts/create_project.py` | Devboard-compatible, non-interactive project generator. |
 <!-- TEMPLATE-ONLY:END -->
