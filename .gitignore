@@ -30,3 +30,6 @@ results/*
 *.swp
 
 /.codebase-memory/
+
+# Singularity/Apptainer images pulled from the container registry
+*.sif

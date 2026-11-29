@@ -1,23 +1,8 @@
 # AGENTS.md — Snakemake Project Template
 
-Operating instructions for people and coding agents working in this workflow.
-
-## Project shape
-
-```
-config/config.yaml  Run configuration for real inputs.
-config/test.yaml    Test configuration; points at tests/fixtures/.
-workflow/Snakefile  Workflow entry point; includes rules/*.smk.
-workflow/rules/     Rules grouped by logical pipeline stage.
-workflow/envs/      Per-rule conda environments, with pinned versions.
-resources/          Small tracked example inputs only; large inputs stay outside Git.
-results/            Generated outputs (ignored, except .gitkeep).
-profiles/           Execution-profile settings; add cluster profiles here.
-tests/              Workflow checks and the regression test.
-tests/fixtures/     Tiny public test input and its frozen expected output.
-docs/               Design notes and the maintained codemap.
-docs/planning/      Notebook-conversion plan: SPEC, PARAMS, dag.yaml and others.
-```
+Operating instructions for people and coding agents (Claude Code, Codex, …) working in this
+workflow. Keep this file to what an agent can't work out from the code: procedures go in
+`.agents/skills/`, facts in `docs/`, enforcement in `.agent/` (hooks + policy).
 
 ## Data boundaries
 
@@ -50,14 +35,16 @@ docs/planning/      Notebook-conversion plan: SPEC, PARAMS, dag.yaml and others.
 
 ## Before reporting a change complete
 
-Run the relevant checks, at minimum:
+`bash .agent/done.sh` must pass (ruff, `snakemake --lint`, a dry run and `pytest`, which runs
+the workflow on the test fixture); the Stop hook runs it for you. Report each command and its
+result. Describe any test data, external service, or scheduler requirement that could not be
+exercised. When you stop, list the files you changed and any `[NEEDS_INFO: ...]` markers you left.
 
-```bash
-make lint
-make dry-run
-make test
-```
+## Guard rails (enforced)
 
-Report each command and its result. Describe any test data, external service, or
-scheduler requirement that could not be exercised. When you stop, list the files you
-changed and any `[NEEDS_INFO: ...]` markers you left.
+`.agent/hooks/pre_tool_guard.py` with `.agent/policy.yaml` blocks force-push, push to `main`,
+`--no-verify`, `.env` access, edits to `results/` and `.snakemake/`, and deleting `resources/`.
+It asks before pushing, tagging, discarding uncommitted work, recursive deletes, cluster
+submission (`sbatch`, `srun`, `--executor slurm`, cluster profiles), S3 transfers, and edits to
+the agent config (`.agent/`, `.agents/`, `.claude/`, `.codex/`, `.github/`). This holds in Claude
+Code's auto mode; Codex prompts via `.codex/rules/policy.rules` or stops.

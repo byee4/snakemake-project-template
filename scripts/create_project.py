@@ -27,6 +27,8 @@ EXCLUDED_NAMES = {
     ".ruff_cache",
     ".DS_Store",
     "logs",
+    "settings.local.json",  # personal Claude Code state
+    "worktrees",
 }
 EXCLUDED_SUFFIXES = {".pyc"}
 EXCLUDED_SCRIPTS = {"create_project.py"}
@@ -133,7 +135,7 @@ def copy_template(source: Path, target: Path) -> None:
             skipped |= {name for name in names if name != ".gitkeep"}
         return skipped
 
-    shutil.copytree(source, target, ignore=ignore)
+    shutil.copytree(source, target, ignore=ignore, symlinks=True)  # keep .claude/skills links
 
 
 def replace_template_identifiers(target: Path, slug: str, name: str, owner: str) -> None:

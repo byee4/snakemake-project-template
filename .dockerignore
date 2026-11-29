@@ -1,0 +1,6 @@
+# The image only needs pyproject.toml and uv.lock; keep the build context small.
+.git
+.venv
+.snakemake
+results
+logs

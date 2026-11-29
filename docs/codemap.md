@@ -14,6 +14,9 @@
 | `tests/fixtures/` | Test input and `expected/` output; never regenerate to make a test pass. |
 | `docs/planning/` | Templates for planning a notebook conversion; delete if unused. |
 | `.pre-commit-config.yaml` | Checks run by `make lint`, at commit time and in CI. |
+| `AGENTS.md`, `CLAUDE.md` | Agent instructions (CLAUDE.md imports AGENTS.md). |
+| `.agents/skills/` | Agent runbooks (`add-rule`, `ship-change`); `.claude/skills/` links to them. |
+| `.agent/` | Agent hooks, `policy.yaml` and `done.sh`. |
 <!-- TEMPLATE-ONLY:START -->
 | `scripts/create_project.py` | Devboard-compatible, non-interactive project generator. |
 <!-- TEMPLATE-ONLY:END -->
