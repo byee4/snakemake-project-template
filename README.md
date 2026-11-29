@@ -75,6 +75,16 @@ expected output to match.
 Converting a notebook? Fill the files in [docs/planning](docs/planning/README.md)
 first.
 
+## Working with coding agents
+
+`AGENTS.md` holds the rules for any coding agent (Codex, Cursor, Copilot, … read it natively;
+`CLAUDE.md` imports it for Claude Code). Rules are enforced, not just written down: `.agent/`
+contains hooks that block risky actions (push to `main`, edits to `results/`, cluster submission
+without approval), give instant lint feedback, and stop an agent from reporting "done" until
+`.agent/done.sh` passes. They're wired up in `.claude/settings.json`, `.codex/hooks.json` and
+`.codex/rules/`, and `make setup` installs the pre-commit hook.
+Task runbooks live in `.agents/skills/` (`add-rule`, `ship-change`); `.claude/skills/` links to them.
+
 ## Working with the workflow
 
 Edit `config/config.yaml` to define inputs and outputs, then add rules below
