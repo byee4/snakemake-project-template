@@ -29,7 +29,7 @@ workflow. Keep this file to what an agent can't work out from the code: procedur
    the difference and let a person decide.
 9. Do not use container tags named `latest`, `pip`/`conda install` inside a rule, or
    cluster paths (`/scratch`, `/oasis`, `/tscc`) outside config. `make lint` checks these.
-10. Ask a person before pushing to `main`, opening a PR, sending data to an external
+10. Push feature branches and open PRs without asking. Ask a person before merging, sending data to an external
     service, running the workflow on real data (`make run` or a cluster profile),
     deleting files, or changing `.github/`.
 
@@ -44,7 +44,7 @@ exercised. When you stop, list the files you changed and any `[NEEDS_INFO: ...]`
 
 `.agent/hooks/pre_tool_guard.py` with `.agent/policy.yaml` blocks force-push, push to `main`,
 `--no-verify`, `.env` access, edits to `results/` and `.snakemake/`, and deleting `resources/`.
-It asks before pushing, tagging, discarding uncommitted work, recursive deletes, cluster
+It asks before merging, pushing tags, discarding uncommitted work, recursive deletes, cluster
 submission (`sbatch`, `srun`, `--executor slurm`, cluster profiles), S3 transfers, and edits to
 the agent config (`.agent/`, `.agents/`, `.claude/`, `.codex/`, `.github/`). This holds in Claude
 Code's auto mode; Codex prompts via `.codex/rules/policy.rules` or stops.
