@@ -23,6 +23,8 @@ repos:
     rev: v2.1.0
     hooks:
       - id: snakefmt
+        # snakefmt fails on docstrings with black 26.12.0; drop this once it is fixed.
+        additional_dependencies: [black==26.10.1]
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.0
     hooks:
