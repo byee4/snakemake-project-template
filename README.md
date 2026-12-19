@@ -54,6 +54,8 @@ make test
 ```
 config/config.yaml          Run-specific paths and parameters
 config/test.yaml            Test configuration pointing at tests/fixtures/
+config/samples.tsv          Sample sheet: one row per sample (sample_id, input)
+workflow/schemas/           Schemas the config and sample sheet are checked against
 workflow/Snakefile          Workflow entry point and default target
 workflow/rules/report.smk   Small example rule to replace with your first stage
 profiles/default/           Local profile defaults; builds each rule's conda env
@@ -66,7 +68,9 @@ docs/planning/              Templates for planning a notebook conversion
 AGENTS.md                   Instructions for coding agents (CLAUDE.md imports it)
 ```
 
-The starter workflow converts a tracked input into a report. `make test` runs it
+The starter workflow reads the sample sheet and writes a report of each sample's input.
+The config and every sample-sheet row are checked against `workflow/schemas/` before any
+rule runs, so a typo in a key or a missing column fails at startup. `make test` runs the workflow
 on `tests/fixtures/input.txt` and compares the result byte for byte with
 `tests/fixtures/expected/report.txt`. Replace `workflow/rules/report.smk` with
 your first scientific or production stage, then replace the fixture and its
