@@ -1,0 +1,17 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+description: >-
+  One row of the sample sheet (config/samples.tsv). Extra columns are allowed; add them
+  here once a rule depends on them, so a missing or misspelled column fails at startup.
+type: object
+properties:
+  sample_id:
+    type: string
+    pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+    description: Unique sample name; safe to use in file names and wildcards.
+  input:
+    type: string
+    minLength: 1
+    description: Path to the sample's input file, relative to the project root.
+required:
+  - sample_id
+  - input
