@@ -1,0 +1,18 @@
+# How to cite this workflow. GitHub shows a "Cite this repository" button from this file,
+# Zenodo reads it for the DOI record of each release, and scripts/build_rocrate.py copies the
+# title, authors, version and license into the RO-Crates. Keep `version` equal to the release tag.
+cff-version: 1.2.0
+message: "If you use this workflow, please cite it using the metadata below."
+type: software
+title: "Snakemake Project Template"
+abstract: "A reproducible Snakemake workflow project."
+version: "0.1.0"
+license: MIT
+repository-code: "https://github.com/byee4/snakemake-project-template"
+keywords:
+  - snakemake
+  - workflow
+  - bioinformatics
+authors:
+  - given-names: "Brian"
+    family-names: "Yee"

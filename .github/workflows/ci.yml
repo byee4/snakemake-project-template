@@ -31,6 +31,11 @@ jobs:
         run: uv sync --locked
       - name: Definition of done (ruff, snakemake lint, dry-run, tests incl. the fixture run)
         run: bash .agent/done.sh
+      - name: RO-Crates validate against their profiles (needs network, so not in done.sh)
+        run: |
+          make workflow-crate
+          uv run python scripts/build_rocrate.py run --configfile config/test.yaml --out "$RUNNER_TEMP/run-crate"
+          uv run rocrate-validator --no-interactive validate --no-paging -p workflow-run-crate-0.6 "$RUNNER_TEMP/run-crate"
 
   pre-commit:
     runs-on: ubuntu-latest
