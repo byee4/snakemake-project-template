@@ -1,0 +1,23 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+description: >-
+  Run configuration (config/config.yaml, config/test.yaml). Unknown keys are rejected so a
+  typo fails at startup; add every new config key here when you add it to the config.
+type: object
+properties:
+  project_name:
+    type: string
+    minLength: 1
+    description: Name printed at the top of the report.
+  samples:
+    type: string
+    minLength: 1
+    description: Path to the tab-separated sample sheet (see samples.schema.yaml).
+  report:
+    type: string
+    minLength: 1
+    description: Path of the report the workflow writes.
+required:
+  - project_name
+  - samples
+  - report
+additionalProperties: false

@@ -3,7 +3,7 @@
 
 rule render_report:
     input:
-        config["example_input"],
+        [sample["input"] for sample in SAMPLES],
     output:
         config["report"],
     log:

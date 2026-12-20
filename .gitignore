@@ -33,3 +33,6 @@ results/*
 
 # Singularity/Apptainer images pulled from the container registry
 *.sif
+
+# Release crates built by `make workflow-crate`
+dist/

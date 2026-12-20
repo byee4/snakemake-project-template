@@ -32,6 +32,7 @@ EXCLUDED_NAMES = {
 }
 EXCLUDED_SUFFIXES = {".pyc"}
 EXCLUDED_SCRIPTS = {"create_project.py"}
+EXCLUDED_TESTS = {"test_create_project.py"}  # tests the generator, which is not copied
 TEMPLATE_SLUG = "snakemake-project-template"
 TEMPLATE_NAME = "Snakemake Project Template"
 TEMPLATE_OWNER = "brian-yee"
@@ -50,6 +51,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--slug", required=True, help="lowercase slug, e.g. rnaseq-qc")
     parser.add_argument("--name", required=True, help="display name, e.g. RNA-seq QC")
     parser.add_argument("--github", help="GitHub OWNER/REPOSITORY to create and push to")
+    parser.add_argument("--author", help='author for CITATION.cff as "Given Family"')
+    parser.add_argument("--orcid", help="author ORCID iD, e.g. 0000-0002-1825-0097")
     parser.add_argument(
         "--visibility", choices=("private", "public"), default="private",
         help="visibility for a repository created with --github (default: private)",
@@ -130,6 +133,8 @@ def copy_template(source: Path, target: Path) -> None:
         }
         if Path(directory).name == "scripts":
             skipped |= {name for name in names if name in EXCLUDED_SCRIPTS}
+        if Path(directory).name == "tests":
+            skipped |= {name for name in names if name in EXCLUDED_TESTS}
         if Path(directory).name == "results":
             # Keep the directory placeholder but never carry generated outputs.
             skipped |= {name for name in names if name != ".gitkeep"}
@@ -181,6 +186,60 @@ def replace_template_identifiers(target: Path, slug: str, name: str, owner: str)
         content = content.replace(TEMPLATE_NAME, name)
         content = content.replace(TEMPLATE_SLUG, slug)
         path.write_text(content, encoding="utf-8")
+
+
+def orcid_id(value: str | None) -> str | None:
+    """Return the bare ORCID iD from an iD or ``https://orcid.org/`` URL.
+
+    Raises
+    ------
+    ValueError
+        If ``value`` is not an ORCID iD.
+    """
+    if value is None:
+        return None
+    bare = value.rstrip("/").rsplit("/", 1)[-1]
+    if not re.fullmatch(r"\d{4}-\d{4}-\d{4}-\d{3}[\dX]", bare):
+        raise ValueError("--orcid must look like 0000-0002-1825-0097")
+    return bare
+
+
+def fill_citation(
+    target: Path, author: str | None, orcid: str | None, repository: str | None
+) -> None:
+    """Put the new project's author and repository into ``CITATION.cff``.
+
+    Parameters
+    ----------
+    target : pathlib.Path
+        Root of the copied project.
+    author : str or None
+        ``"Given Family"``; ``None`` leaves a ``[NEEDS_INFO]`` marker that blocks a release.
+    orcid : str or None
+        Bare ORCID iD from :func:`orcid_id`.
+    repository : str or None
+        GitHub ``OWNER/REPOSITORY``; ``None`` keeps the copied URL.
+    """
+    path = target / "CITATION.cff"
+    text = path.read_text(encoding="utf-8")
+    if author:
+        given, _, family = author.strip().rpartition(" ")
+        given, family = (given, family) if given else (family, "")
+    else:
+        given, family = "[NEEDS_INFO: given name]", "[NEEDS_INFO: family name]"
+    # JSON strings are valid YAML, so names with quotes or colons stay intact.
+    block = f"authors:\n  - given-names: {json.dumps(given)}\n    family-names: {json.dumps(family)}\n"
+    if orcid:
+        block += f'    orcid: "https://orcid.org/{orcid}"\n'
+    text = text[: text.index("authors:")] + block
+    if repository:
+        text = re.sub(
+            r'^repository-code: .*$',
+            f'repository-code: "https://github.com/{repository}"',
+            text,
+            flags=re.MULTILINE,
+        )
+    path.write_text(text, encoding="utf-8")
 
 
 def run(command: list[str], cwd: Path) -> None:
@@ -358,12 +417,14 @@ def main() -> int:
     target = args.target.resolve()
     validate_slug(args.slug)
     validate_github_repository(args.github)
+    orcid = orcid_id(args.orcid)
     if target.exists():
         raise ValueError(f"target already exists: {target}")
 
     owner = args.github.split("/", 1)[0] if args.github else TEMPLATE_OWNER
     copy_template(source, target)
     replace_template_identifiers(target, args.slug, args.name, owner)
+    fill_citation(target, args.author, orcid, args.github)
     initialize_git(target)
     if not args.skip_sync:
         setup_environment(target)
